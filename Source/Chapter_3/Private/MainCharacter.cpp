@@ -1,6 +1,7 @@
 ﻿#include "MainCharacter.h"
 #include "MainPlayerController.h"
 #include "MainGameState.h"
+#include "MainGameInstance.h"
 #include "EnhancedInputComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -30,17 +31,21 @@ AMainCharacter::AMainCharacter()
 	SprintSpeed = NormalSpeed * SprintSpeedMultiplier;
 
 	GetCharacterMovement()->MaxWalkSpeed = NormalSpeed;
-
-	MaxHealth = 100.0f;
-	CurrentHealth = MaxHealth;
-
 }
 
 void AMainCharacter::BeginPlay() {
 	Super::BeginPlay();
 
+	if (UGameInstance* GameInstance = GetGameInstance()) {
+		UMainGameInstance* MainGameInstance = Cast<UMainGameInstance>(GameInstance);
+		if (MainGameInstance) {
+			CurrentHealth = MainGameInstance->CurrentHealth;
+		}
+	}
+
 	UpdateOverheadHP();
 }
+
 void AMainCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
@@ -191,5 +196,12 @@ void AMainCharacter::UpdateOverheadHP() {
 
 	if (UTextBlock* HPText = Cast<UTextBlock>(OverheadWidgetInstance->GetWidgetFromName(TEXT("CharacterHP")))) {
 		HPText->SetText(FText::FromString(FString::Printf(TEXT("%.0f / %.0f"), CurrentHealth, MaxHealth)));
+	}
+
+	if (UGameInstance* GameInstance = GetGameInstance()) {
+		UMainGameInstance* MainGameInstance = Cast<UMainGameInstance>(GameInstance);
+		if (MainGameInstance) {
+			MainGameInstance->CurrentHealth = CurrentHealth;
+		}
 	}
 }

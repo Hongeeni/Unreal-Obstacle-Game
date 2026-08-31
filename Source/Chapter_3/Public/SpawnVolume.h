@@ -21,11 +21,14 @@ public:
 	UBoxComponent* SpawnArea;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "SpawnArea")
 	UDataTable* ItemDataTable;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "SpawnArea")
+	AActor* FootBoardActor;
 
 	UFUNCTION(BlueprintCallable, Category = "SpawnArea")
 	AActor* SpawnRandomItem();
 
 	FItemSpawnRow* GetRandomItem() const;
 	AActor* SpawnItem(TSubclassOf<AActor> ItemClass);
-	FVector GetRandomPointInVolume() const;
+	AActor* SpawnFootBoard();
+	FVector GetRandomPointInVolume(bool bIsItem) const;
 };

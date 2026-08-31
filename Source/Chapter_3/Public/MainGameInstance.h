@@ -19,6 +19,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "GameData")
 	int32 CurrentWave;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "GameData")
+	float CurrentHealth;
+
 	UFUNCTION(BlueprintCallable, Category = "GameData")
 	void AddToTotalScore(int32 Amount);
 };

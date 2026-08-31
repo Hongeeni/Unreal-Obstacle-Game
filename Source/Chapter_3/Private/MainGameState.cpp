@@ -10,6 +10,7 @@
 #include <cmath>
 
 AMainGameState::AMainGameState() {
+	EndThisWave = false;
 	Score = 0;
 	SpawnedCoinCount = 0;
 	CollectedCoinCount = 0;
@@ -65,6 +66,7 @@ void AMainGameState::StartLevel() {
 	UGameplayStatics::GetAllActorsOfClass(GetWorld(), ASpawnVolume::StaticClass(), FoundVolumes);
 
 	const int32 ItemToSpawn = (pow(2, CurrentLevel) * 40) + (CurrentLevel * 20) + (CurrentWave * 20);
+	const int32 FootBoardToSpawn = 3 * (CurrentLevel + 2);
 
 	if (FoundVolumes.Num() > 0)
 	{
@@ -78,6 +80,10 @@ void AMainGameState::StartLevel() {
 				{
 					SpawnedCoinCount++;
 				}
+			}
+
+			for (int32 i = 0; i < FootBoardToSpawn; i++) {
+				AActor* SpawnedActor = SpawnVolume->SpawnFootBoard();
 			}
 		}
 	}
@@ -102,19 +108,21 @@ void AMainGameState::GoToNext() {
 }
 
 void AMainGameState::EndLevel() {
-	GetWorldTimerManager().ClearTimer(WaveTimerHandle);
+	CurrentLevel++;
 
 	if (UGameInstance* GameInstance = GetGameInstance()) {
 		UMainGameInstance* MainGameInstance = Cast<UMainGameInstance>(GameInstance);
 		if (MainGameInstance) {
 			AddScore(Score);
 
-			MainGameInstance->CurrentLevel++;
+			MainGameInstance->CurrentLevel = CurrentLevel;
 			MainGameInstance->CurrentWave = 0;
+
+			MainGameInstance->CurrentHealth = 100.0f;
 		}
 	}
 
-	if (CurrentLevel >= MaxLevel) {
+	if (CurrentLevel > MaxLevel) {
 		if (APlayerController* PlayerController = GetWorld()->GetFirstPlayerController()) {
 			if (AMainPlayerController* MainPlayerController = Cast<AMainPlayerController>(PlayerController)) {
 				MainPlayerController->RemoveIMC();
@@ -150,17 +158,20 @@ void AMainGameState::EndLevel() {
 
 void AMainGameState::NextWave() {
 	GetWorldTimerManager().ClearTimer(WaveTimerHandle);
+	GetWorldTimerManager().ClearTimer(HUDUpdateTimerHandle);
+	EndThisWave = true;
+	CurrentWave++;
 
 	if (UGameInstance* GameInstance = GetGameInstance()) {
 		UMainGameInstance* MainGameInstance = Cast<UMainGameInstance>(GameInstance);
 		if (MainGameInstance) {
 			AddScore(Score);
 
-			MainGameInstance->CurrentWave++;
+			MainGameInstance->CurrentWave = CurrentWave;
 		}
 	}
 
-	if (CurrentWave >= MaxWave) {
+	if (CurrentWave > MaxWave) {
 		EndLevel();
 		return;
 	}

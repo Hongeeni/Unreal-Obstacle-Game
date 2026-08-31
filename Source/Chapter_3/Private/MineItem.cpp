@@ -1,4 +1,5 @@
 ﻿#include "MineItem.h"
+#include "MainGameState.h"
 #include "MainGameInstance.h"
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -50,16 +51,20 @@ void AMineItem::Explosion() {
 	TArray<AActor*> OverlappingActors;
 	ExplosionCollision->GetOverlappingActors(OverlappingActors);
 
+	AMainGameState* MainGameState = GetWorld() ? GetWorld()->GetGameState<AMainGameState>() : nullptr;
+
 	for (AActor* Actor : OverlappingActors) {
 		if (Actor && Actor->ActorHasTag("Player")) {
-			// 지뢰 폭발 로직
-			UGameplayStatics::ApplyDamage(
-				Actor,
-				ExplosionDamage,
-				nullptr,
-				this,
-				UDamageType::StaticClass()
-			);
+			if (!MainGameState->EndThisWave) {
+				// 지뢰 폭발 로직
+				UGameplayStatics::ApplyDamage(
+					Actor,
+					ExplosionDamage,
+					nullptr,
+					this,
+					UDamageType::StaticClass()
+				);
+			}
 		}
 	}
 

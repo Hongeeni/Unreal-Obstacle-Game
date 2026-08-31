@@ -18,24 +18,60 @@ AFootboard::AFootboard()
 		StaticMesh->SetMaterial(0, MaterialAsset.Object);
 	}
 
-	Speed = 1000.0f;
 	PrimaryActorTick.bCanEverTick = true;
 }
 
 void AFootboard::BeginPlay()
 {
 	Super::BeginPlay();
-	
-	SetActorScale3D(FVector(2.0f, 2.0f, 0.5f));
-	ResetActorPosition();
+
+	MaxRange = FMath::FRandRange(500.0f, 1000.0f);
+	Speed = FMath::FRandRange(200.0f, 1000.0f);
+
+	MoveForward = FMath::RandBool();
+	if (MoveForward) {
+		MoveRight = FMath::RandBool();
+		if (MoveRight) {
+			IsReverse = FMath::RandBool();
+		}
+	}
+
+	StartLocation = GetActorLocation();
+	MaxLocation = StartLocation;
+	MinLocation = StartLocation;
+
+	if (MoveForward) {
+		MaxLocation.X += MaxRange;
+		MinLocation.X -= MaxRange;
+
+		if (MoveRight) {
+			if (IsReverse) {
+				MaxLocation.Y -= MaxRange;
+				MinLocation.Y += MaxRange;
+			}
+			else {
+				MaxLocation.Y += MaxRange;
+				MinLocation.Y -= MaxRange;
+			}
+		}
+	}
+	else {
+		if (MoveRight) {
+			MaxLocation.Y += MaxRange;
+			MinLocation.Y -= MaxRange;
+		}
+		else {
+			Speed = 0.0f;
+			PrimaryActorTick.bCanEverTick = false;
+		}
+	}
 }
 
 void AFootboard::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	FVector DeltaLocation = GetActorForwardVector() * Speed * DeltaTime;
-	float Distance = (StartLocation - GetActorLocation()).Length();
+	float Distance = FVector::Dist(GetActorLocation(), StartLocation);
 
 	if (!FMath::IsNearlyZero(Speed)) {
 		if (IsTurn && Distance < MaxRange) {
@@ -45,11 +81,24 @@ void AFootboard::Tick(float DeltaTime)
 			IsTurn = true;
 			Speed *= -1.0f;
 		}
+
+		if (MoveForward && MoveRight) {
+			if (!IsReverse) {
+				DeltaLocation = (GetActorForwardVector() + GetActorRightVector()) * Speed * DeltaTime;
+			}
+			else {
+				DeltaLocation = (GetActorForwardVector() - GetActorRightVector()) * Speed * DeltaTime;
+			}
+		}
+		else {
+			if (MoveForward) {
+				DeltaLocation = GetActorForwardVector() * Speed * DeltaTime;
+			}
+			else {
+				DeltaLocation = GetActorRightVector() * Speed * DeltaTime;
+			}
+		}
 		AddActorLocalOffset(DeltaLocation);
 	}
-}
-
-void AFootboard::ResetActorPosition() {
-	SetActorLocation(FVector::ZeroVector);
 }
 

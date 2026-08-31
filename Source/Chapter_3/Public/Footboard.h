@@ -18,18 +18,19 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Item/Components")
 	UStaticMeshComponent* StaticMesh;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item/Properties")
+	FVector DeltaLocation = FVector::ZeroVector;
 	FVector StartLocation = FVector::ZeroVector;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item/Properties")
+	FVector MaxLocation = FVector::ZeroVector;
+	FVector MinLocation = FVector::ZeroVector;
+	bool MoveForward = true;
+	bool MoveRight = true;
+	bool IsReverse = false;
+
 	float MaxRange = 2500.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item/Properties")
 	float Speed = 0.0f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Item/Properties")
+
 	bool IsTurn = false;
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
-
-	UFUNCTION(BlueprintCallable, Category = "Item/Actions")
-	void ResetActorPosition();
 };

@@ -62,17 +62,34 @@ AActor* ASpawnVolume::SpawnItem(TSubclassOf<AActor> ItemClass) {
 		return nullptr;
 	}
 
-	AActor* SpawnedItem = GetWorld()->SpawnActor<AActor>(ItemClass, GetRandomPointInVolume(), FRotator::ZeroRotator);
+	AActor* SpawnedItem = GetWorld()->SpawnActor<AActor>(ItemClass, GetRandomPointInVolume(true), FRotator::ZeroRotator);
 
 	return SpawnedItem;
 }
 
-FVector ASpawnVolume::GetRandomPointInVolume() const {
+AActor* ASpawnVolume::SpawnFootBoard() {
+	if (!FootBoardActor) {
+		return nullptr;
+	}
+
+	AActor* SpawnedItem = GetWorld()->SpawnActor<AActor>(FootBoardActor->GetClass(), GetRandomPointInVolume(false), FRotator::ZeroRotator);
+	return SpawnedItem;
+}
+
+FVector ASpawnVolume::GetRandomPointInVolume(bool bIsItem) const {
 	FVector BoxExtent = SpawnArea->GetScaledBoxExtent();
 	FVector BoxOrigin = SpawnArea->GetComponentLocation();
 
+	if (bIsItem) {
+		return BoxOrigin + FVector(
+			FMath::FRandRange(-BoxExtent.X, BoxExtent.X),
+			FMath::FRandRange(-BoxExtent.Y, BoxExtent.Y),
+			FMath::FRandRange(-BoxExtent.Z, BoxExtent.Z));
+	}
+
+	BoxExtent -= FVector(500.0f);
 	return BoxOrigin + FVector(
-		FMath::FRandRange(-BoxExtent.X, BoxExtent.X),
-		FMath::FRandRange(-BoxExtent.Y, BoxExtent.Y),
-		FMath::FRandRange(-BoxExtent.Z, BoxExtent.Z));
+		FMath::FRandRange(-(BoxExtent.X), (BoxExtent.X)),
+		FMath::FRandRange(-(BoxExtent.Y), (BoxExtent.Y)),
+		FMath::FRandRange(-BoxOrigin.Z, 0.0f));
 }
