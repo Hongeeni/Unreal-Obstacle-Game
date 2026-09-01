@@ -88,11 +88,7 @@ void AMainGameState::StartLevel() {
 		}
 	}
 
-	GetWorldTimerManager().SetTimer(WaveTimerHandle, this, &AMainGameState::OnWaveTimeUp, (WaveDuration - (15.0f * CurrentWave)), false);
-}
-
-void AMainGameState::OnWaveTimeUp() {
-	NextWave();
+	GetWorldTimerManager().SetTimer(WaveTimerHandle, this, &AMainGameState::NextWave, (WaveDuration - (15.0f * CurrentWave)), false);
 }
 
 void AMainGameState::OnCoinCollected() {
@@ -162,6 +158,11 @@ void AMainGameState::NextWave() {
 	EndThisWave = true;
 	CurrentWave++;
 
+	if (CurrentWave > MaxWave) {
+		EndLevel();
+		return;
+	}
+
 	if (UGameInstance* GameInstance = GetGameInstance()) {
 		UMainGameInstance* MainGameInstance = Cast<UMainGameInstance>(GameInstance);
 		if (MainGameInstance) {
@@ -169,11 +170,6 @@ void AMainGameState::NextWave() {
 
 			MainGameInstance->CurrentWave = CurrentWave;
 		}
-	}
-
-	if (CurrentWave > MaxWave) {
-		EndLevel();
-		return;
 	}
 
 	if (LevelMapNames.IsValidIndex(CurrentLevel)) {

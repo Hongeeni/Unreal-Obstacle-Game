@@ -49,7 +49,6 @@ public:
 	void OnGameOver();
 
 	void StartLevel();
-	void OnWaveTimeUp();
 	void OnCoinCollected();
 	void GoToNext();
 	void EndLevel();
